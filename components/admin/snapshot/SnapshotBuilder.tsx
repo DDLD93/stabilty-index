@@ -46,14 +46,12 @@ export function SnapshotBuilder() {
   const locked = !!model.isLocked;
   const published = !!model.publishedAt;
 
-  // Validation & completion status (keyPointsHtml: treat as complete if it has any text content)
-  const hasKeyPoints = (html: string) => (html || "").replace(/<[^>]+>/g, "").trim().length >= 1;
+  // Validation & completion status
   const completionStatus = useMemo(() => {
     const checks = [
       model.period.trim().length > 2,
       model.overallNarrative.trim().length > 0,
       model.pillarScores.pillars.every((p) => p.title && p.summary),
-      hasKeyPoints(model.stateSpotlightContent.keyPointsHtml),
       model.publicSentimentSummary.topMood.trim().length > 0,
     ];
     return {
@@ -66,8 +64,7 @@ export function SnapshotBuilder() {
     return (
       model.period.trim().length > 2 &&
       model.overallNarrative.trim().length > 0 &&
-      model.pillarScores.pillars.length === 5 &&
-      hasKeyPoints(model.stateSpotlightContent.keyPointsHtml)
+      model.pillarScores.pillars.length === 5
     );
   }, [model]);
 

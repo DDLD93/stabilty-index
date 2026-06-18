@@ -14,7 +14,7 @@ export function SnapshotHighlights({ model, setModel, locked }: SnapshotHighligh
   return (
     <div className="space-y-8">
       <p className="text-sm text-[color:var(--nsi-ink-soft)]">
-        Feature a state, institution, and on-ground street pulse in this month&apos;s spotlight sections.
+        Optionally feature a state, institution, and on-ground street pulse in this month&apos;s spotlight sections.
       </p>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -28,7 +28,7 @@ export function SnapshotHighlights({ model, setModel, locked }: SnapshotHighligh
               <h3 className="font-serif text-lg font-semibold text-[color:var(--nsi-ink)]">
                 State Spotlight
               </h3>
-              <p className="text-xs text-[color:var(--nsi-ink-soft)]">Featured state analysis</p>
+              <p className="text-xs text-[color:var(--nsi-ink-soft)]">Featured state analysis (optional)</p>
             </div>
           </div>
 
@@ -46,6 +46,7 @@ export function SnapshotHighlights({ model, setModel, locked }: SnapshotHighligh
                 }
                 disabled={locked}
               >
+                <option value="">— None —</option>
                 {NIGERIAN_STATES.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -107,7 +108,7 @@ export function SnapshotHighlights({ model, setModel, locked }: SnapshotHighligh
               <h3 className="font-serif text-lg font-semibold text-[color:var(--nsi-ink)]">
                 Institution Spotlight
               </h3>
-              <p className="text-xs text-[color:var(--nsi-ink-soft)]">Featured institution analysis</p>
+              <p className="text-xs text-[color:var(--nsi-ink-soft)]">Featured institution analysis (optional)</p>
             </div>
           </div>
 

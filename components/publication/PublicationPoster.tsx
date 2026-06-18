@@ -12,7 +12,7 @@ import {
 } from "@/components/public/icons";
 import { SemiGauge } from "@/components/public/SemiGauge";
 import { SafeHtml } from "@/components/ui/SafeHtml";
-import { getKeyPointsHtml } from "@/lib/spotlight";
+import { getKeyPointsHtml, hasInstitutionSpotlight, hasStateSpotlight } from "@/lib/spotlight";
 
 export type PosterPillar = { title: string; score: number; summary?: string };
 export type PosterSpotlight = {
@@ -117,6 +117,8 @@ export function PublicationPoster({
   const instKeyPointsHtml = getKeyPointsHtml(inst);
   const streetPulseKeyPointsHtml =
     typeof streetPulse.keyPointsHtml === "string" ? streetPulse.keyPointsHtml : "";
+  const showStateSpotlight = hasStateSpotlight(spotlight);
+  const showInstSpotlight = hasInstitutionSpotlight(inst);
   const hasStreetPulse =
     streetPulse.title || streetPulse.summary || streetPulseKeyPointsHtml.trim();
 
@@ -211,43 +213,45 @@ export function PublicationPoster({
           <div className="space-y-10 lg:col-span-2">
 
             {/* State Highlight */}
-            <section>
-              <SectionLabel>Monthly State Highlight</SectionLabel>
-              <div className="rounded-2xl border border-black/8 bg-white p-7 sm:p-8">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <h3 className="font-serif text-2xl font-bold tracking-tight text-[color:var(--nsi-ink)] sm:text-3xl">
-                    {spotlight.state ? `${spotlight.state} State` : "State Spotlight"}
-                  </h3>
-                  {spotlight.score != null && (
-                    <div className="flex shrink-0 items-baseline gap-0.5 rounded-xl border border-black/8 bg-[color:var(--nsi-paper)] px-4 py-2">
-                      <span className="text-xl font-bold text-[color:var(--nsi-green)]">
-                        {spotlight.score.toFixed(1)}
-                      </span>
-                      <span className="text-sm text-black/30">/10</span>
-                    </div>
-                  )}
-                </div>
+            {showStateSpotlight && (
+              <section id="state-spotlight" className="scroll-mt-24">
+                <SectionLabel>Monthly State Highlight</SectionLabel>
+                <div className="rounded-2xl border border-black/8 bg-white p-7 sm:p-8">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <h3 className="font-serif text-2xl font-bold tracking-tight text-[color:var(--nsi-ink)] sm:text-3xl">
+                      {spotlight.state ? `${spotlight.state} State` : "State Spotlight"}
+                    </h3>
+                    {spotlight.score != null && (
+                      <div className="flex shrink-0 items-baseline gap-0.5 rounded-xl border border-black/8 bg-[color:var(--nsi-paper)] px-4 py-2">
+                        <span className="text-xl font-bold text-[color:var(--nsi-green)]">
+                          {spotlight.score.toFixed(1)}
+                        </span>
+                        <span className="text-sm text-black/30">/10</span>
+                      </div>
+                    )}
+                  </div>
 
-                <div className="mt-6 text-[0.9375rem] leading-7 text-black/70 [&_li]:flex [&_li]:items-start [&_li]:gap-3 [&_ul]:list-none [&_ul]:space-y-3">
-                  {stateKeyPointsHtml ? (
-                    <SafeHtml html={stateKeyPointsHtml} />
-                  ) : (
-                    <ul className="space-y-3">
-                      {(spotlight.bullets ?? []).slice(0, 5).map((b, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <CheckIcon />
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <div className="mt-6 text-[0.9375rem] leading-7 text-black/70 [&_li]:flex [&_li]:items-start [&_li]:gap-3 [&_ul]:list-none [&_ul]:space-y-3">
+                    {stateKeyPointsHtml ? (
+                      <SafeHtml html={stateKeyPointsHtml} />
+                    ) : (
+                      <ul className="space-y-3">
+                        {(spotlight.bullets ?? []).slice(0, 5).map((b, i) => (
+                          <li key={i} className="flex items-start gap-3">
+                            <CheckIcon />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </section>
+              </section>
+            )}
 
             {/* Institution Highlight */}
-            {inst.institution && (
-              <section>
+            {showInstSpotlight && (
+              <section id="institution-spotlight" className="scroll-mt-24">
                 <SectionLabel>Institution Highlight</SectionLabel>
                 <div className="rounded-2xl border border-black/8 bg-white p-7 sm:p-8">
                   <h3 className="font-serif text-xl font-bold tracking-tight text-[color:var(--nsi-ink)] sm:text-2xl">

@@ -4,24 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { SafeHtml } from "@/components/ui/SafeHtml";
-import { getKeyPointsHtml } from "@/lib/spotlight";
-
-export type StateSpotlight = { state?: string; score?: number; bullets?: string[]; keyPointsHtml?: string };
-export type InstitutionSpotlight = {
-  institution?: string;
-  summary?: string;
-  bullets?: string[];
-  keyPointsHtml?: string;
-};
-export type StreetPulseSpotlight = {
-  title?: string;
-  summary?: string;
-  keyPointsHtml?: string;
-};
+import {
+  getKeyPointsHtml,
+  type InstitutionSpotlight,
+  type StateSpotlight,
+  type StreetPulseSpotlight,
+} from "@/lib/spotlight";
 
 function safeString(v: unknown): string {
   return typeof v === "string" && v.length > 0 ? v : "";
 }
+
+export type { InstitutionSpotlight, StateSpotlight, StreetPulseSpotlight };
 
 export type SpotlightCardProps = {
   stateSpot: StateSpotlight;
@@ -33,6 +27,12 @@ export type SpotlightCardProps = {
   reportHref: string | null;
 };
 
+function gridColsClass(count: number): string {
+  if (count <= 1) return "grid-cols-1";
+  if (count === 2) return "grid-cols-1 md:grid-cols-2";
+  return "grid-cols-1 md:grid-cols-3";
+}
+
 export function SpotlightCard({
   stateSpot,
   instSpot,
@@ -42,6 +42,9 @@ export function SpotlightCard({
   showStreetPulse,
   reportHref,
 }: SpotlightCardProps) {
+  const visibleCount = [showState, showInst, showStreetPulse].filter(Boolean).length;
+  if (visibleCount === 0) return null;
+
   const stateHref = reportHref ? `${reportHref}#state-spotlight` : "/spotlights";
   const instHref = reportHref ? `${reportHref}#institution-spotlight` : "/spotlights";
   const streetPulseHref = reportHref ? `${reportHref}#street-pulse-spotlight` : "/spotlights";
@@ -60,195 +63,168 @@ export function SpotlightCard({
   const readMoreClass =
     "mt-1 text-sm font-medium text-[color:var(--nsi-green)] hover:underline focus:outline-none focus:underline";
 
+  const columnBorderClass =
+    visibleCount > 1 ? "border-b border-black/5 md:border-b-0 md:border-r md:border-black/5" : "";
+
   return (
     <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-lg">
       <div className="nsi-band py-3 text-center text-sm font-bold text-white">
         Monthly Spotlights
       </div>
-      <div className="grid md:grid-cols-3">
-        {/* State Spotlight */}
-        <div
-          id="state-spotlight"
-          className="flex flex-1 flex-col border-b border-black/5 p-6 scroll-mt-24 md:border-b-0 md:border-r md:border-black/5"
-        >
-          <div className="flex min-h-0 flex-1 items-start gap-4">
-            <div className="shrink-0 overflow-hidden rounded-xl border border-black/5 p-2">
-              <Image
-                src="/spotlights/state-spotlight-logo.png"
-                alt="State Spotlight"
-                width={56}
-                height={56}
-                className="object-contain"
-              />
-            </div>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1">
-                <h3 className="text-sm font-bold uppercase tracking-widest text-[color:var(--nsi-ink)]">
-                  State Spotlight
-                </h3>
-                {showState ? (
-                  <>
-                    <p className="mt-3 font-serif text-2xl font-semibold text-[color:var(--nsi-ink)]">
-                      {safeString(stateSpot.state) || "State Spotlight"}
-                    </p>
-                    {stateKeyPointsHtml && (
-                      <>
-                        <div
-                          className={`mt-4 text-sm leading-relaxed text-[color:var(--nsi-ink-soft)] [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1 ${!expandedState ? "line-clamp-4" : ""}`}
-                        >
-                          <SafeHtml html={stateKeyPointsHtml} />
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setExpandedState((e) => !e)}
-                          className={readMoreClass}
-                        >
-                          {expandedState ? "Read less" : "Read more"}
-                        </button>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <div className="mt-3 rounded-xl bg-[color:var(--nsi-paper-2)] p-6 text-center">
-                    <p className="text-sm text-[color:var(--nsi-ink-soft)]">
-                      Coming in this month&apos;s report.
-                    </p>
-                  </div>
-                )}
+      <div className={`grid ${gridColsClass(visibleCount)}`}>
+        {showState && (
+          <div
+            id="state-spotlight"
+            className={`flex flex-1 flex-col p-6 scroll-mt-24 ${columnBorderClass}`}
+          >
+            <div className="flex min-h-0 flex-1 items-start gap-4">
+              <div className="shrink-0 overflow-hidden rounded-xl border border-black/5 p-2">
+                <Image
+                  src="/spotlights/state-spotlight-logo.png"
+                  alt="State Spotlight"
+                  width={56}
+                  height={56}
+                  className="object-contain"
+                />
               </div>
-              <Link
-                href={stateHref}
-                className="mt-auto inline-flex shrink-0 rounded-xl bg-[color:var(--nsi-green)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110"
-              >
-                {showState ? "Full spotlight" : "View spotlights"}
-              </Link>
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-[color:var(--nsi-ink)]">
+                    State Spotlight
+                  </h3>
+                  <p className="mt-3 font-serif text-2xl font-semibold text-[color:var(--nsi-ink)]">
+                    {safeString(stateSpot.state) || "State Spotlight"}
+                  </p>
+                  {stateKeyPointsHtml && (
+                    <>
+                      <div
+                        className={`mt-4 text-sm leading-relaxed text-[color:var(--nsi-ink-soft)] [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1 ${!expandedState ? "line-clamp-4" : ""}`}
+                      >
+                        <SafeHtml html={stateKeyPointsHtml} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedState((e) => !e)}
+                        className={readMoreClass}
+                      >
+                        {expandedState ? "Read less" : "Read more"}
+                      </button>
+                    </>
+                  )}
+                </div>
+                <Link
+                  href={stateHref}
+                  className="mt-auto inline-flex shrink-0 rounded-xl bg-[color:var(--nsi-green)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110"
+                >
+                  Full spotlight
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Institution Spotlight */}
-        <div
-          id="institution-spotlight"
-          className="flex flex-1 flex-col border-b border-black/5 p-6 scroll-mt-24 md:border-b-0 md:border-r md:border-black/5"
-        >
-          <div className="flex min-h-0 flex-1 items-start gap-4">
-            <div className="shrink-0 overflow-hidden rounded-xl border border-black/5 p-2">
-              <Image
-                src="/spotlights/institution-spotlight-logo.png"
-                alt="Institution Spotlight"
-                width={56}
-                height={56}
-                className="object-contain"
-              />
-            </div>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1">
-                <h3 className="text-sm font-bold uppercase tracking-widest text-[color:var(--nsi-ink)]">
-                  Institution Spotlight
-                </h3>
-                {showInst ? (
-                  <>
-                    <p className="mt-3 font-serif text-2xl font-semibold text-[color:var(--nsi-ink)]">
-                      {safeString(instSpot.institution) || "Institution Spotlight"}
-                    </p>
-                    {(instSpot.summary || instKeyPointsHtml) && (
-                      <>
-                        <div
-                          className={`mt-3 text-sm leading-relaxed text-[color:var(--nsi-ink-soft)] [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1 ${!expandedInst ? "line-clamp-4" : ""}`}
-                        >
-                          {instSpot.summary && <p className="mb-2">{instSpot.summary}</p>}
-                          {instKeyPointsHtml && (
-                            <SafeHtml html={instKeyPointsHtml} />
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setExpandedInst((e) => !e)}
-                          className={readMoreClass}
-                        >
-                          {expandedInst ? "Read less" : "Read more"}
-                        </button>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <div className="mt-3 rounded-xl bg-[color:var(--nsi-paper-2)] p-6 text-center">
-                    <p className="text-sm text-[color:var(--nsi-ink-soft)]">
-                      To be published with the snapshot.
-                    </p>
-                  </div>
-                )}
+        {showInst && (
+          <div
+            id="institution-spotlight"
+            className={`flex flex-1 flex-col p-6 scroll-mt-24 ${
+              showStreetPulse ? columnBorderClass : showState ? "border-b border-black/5 md:border-b-0 md:border-r md:border-black/5" : ""
+            }`}
+          >
+            <div className="flex min-h-0 flex-1 items-start gap-4">
+              <div className="shrink-0 overflow-hidden rounded-xl border border-black/5 p-2">
+                <Image
+                  src="/spotlights/institution-spotlight-logo.png"
+                  alt="Institution Spotlight"
+                  width={56}
+                  height={56}
+                  className="object-contain"
+                />
               </div>
-              <Link
-                href={instHref}
-                className="mt-auto inline-flex shrink-0 rounded-xl bg-[color:var(--nsi-green)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110"
-              >
-                {showInst ? "Full spotlight" : "View spotlights"}
-              </Link>
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-[color:var(--nsi-ink)]">
+                    Institution Spotlight
+                  </h3>
+                  <p className="mt-3 font-serif text-2xl font-semibold text-[color:var(--nsi-ink)]">
+                    {safeString(instSpot.institution) || "Institution Spotlight"}
+                  </p>
+                  {(instSpot.summary || instKeyPointsHtml) && (
+                    <>
+                      <div
+                        className={`mt-3 text-sm leading-relaxed text-[color:var(--nsi-ink-soft)] [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1 ${!expandedInst ? "line-clamp-4" : ""}`}
+                      >
+                        {instSpot.summary && <p className="mb-2">{instSpot.summary}</p>}
+                        {instKeyPointsHtml && <SafeHtml html={instKeyPointsHtml} />}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedInst((e) => !e)}
+                        className={readMoreClass}
+                      >
+                        {expandedInst ? "Read less" : "Read more"}
+                      </button>
+                    </>
+                  )}
+                </div>
+                <Link
+                  href={instHref}
+                  className="mt-auto inline-flex shrink-0 rounded-xl bg-[color:var(--nsi-green)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110"
+                >
+                  Full spotlight
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* On-Ground Street Pulse */}
-        <div
-          id="street-pulse-spotlight"
-          className="flex flex-1 flex-col p-6 scroll-mt-24"
-        >
-          <div className="flex min-h-0 flex-1 items-start gap-4">
-            <div className="shrink-0 overflow-hidden rounded-xl border border-black/5 p-2 bg-amber-500/5">
-              <div className="flex h-14 w-14 items-center justify-center text-amber-600">
-                <PulseIcon className="h-7 w-7" />
+        {showStreetPulse && (
+          <div id="street-pulse-spotlight" className="flex flex-1 flex-col p-6 scroll-mt-24">
+            <div className="flex min-h-0 flex-1 items-start gap-4">
+              <div className="shrink-0 overflow-hidden rounded-xl border border-black/5 p-2 bg-amber-500/5">
+                <div className="flex h-14 w-14 items-center justify-center text-amber-600">
+                  <PulseIcon className="h-7 w-7" />
+                </div>
               </div>
-            </div>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1">
-                <h3 className="text-sm font-bold uppercase tracking-widest text-[color:var(--nsi-ink)]">
-                  On-Ground Street Pulse
-                </h3>
-                {showStreetPulse ? (
-                  <>
-                    <p className="mt-3 font-serif text-2xl font-semibold text-[color:var(--nsi-ink)]">
-                      {safeString(streetPulseSpot?.title) || "Street Pulse"}
-                    </p>
-                    {(streetPulseSpot?.summary || streetPulseKeyPointsHtml) && (
-                      <>
-                        <div
-                          className={`mt-2 text-sm leading-relaxed text-[color:var(--nsi-ink-soft)] [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1 ${!expandedStreetPulse ? "line-clamp-4" : ""}`}
-                        >
-                          {streetPulseSpot?.summary && (
-                            <p className="mb-2">{streetPulseSpot.summary}</p>
-                          )}
-                          {streetPulseKeyPointsHtml && (
-                            <SafeHtml html={streetPulseKeyPointsHtml} />
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setExpandedStreetPulse((e) => !e)}
-                          className={readMoreClass}
-                        >
-                          {expandedStreetPulse ? "Read less" : "Read more"}
-                        </button>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <div className="mt-3 rounded-xl bg-[color:var(--nsi-paper-2)] p-6 text-center">
-                    <p className="text-sm text-[color:var(--nsi-ink-soft)]">
-                      Coming in this month&apos;s report.
-                    </p>
-                  </div>
-                )}
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-[color:var(--nsi-ink)]">
+                    On-Ground Street Pulse
+                  </h3>
+                  <p className="mt-3 font-serif text-2xl font-semibold text-[color:var(--nsi-ink)]">
+                    {safeString(streetPulseSpot?.title) || "Street Pulse"}
+                  </p>
+                  {(streetPulseSpot?.summary || streetPulseKeyPointsHtml) && (
+                    <>
+                      <div
+                        className={`mt-2 text-sm leading-relaxed text-[color:var(--nsi-ink-soft)] [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1 ${!expandedStreetPulse ? "line-clamp-4" : ""}`}
+                      >
+                        {streetPulseSpot?.summary && (
+                          <p className="mb-2">{streetPulseSpot.summary}</p>
+                        )}
+                        {streetPulseKeyPointsHtml && (
+                          <SafeHtml html={streetPulseKeyPointsHtml} />
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedStreetPulse((e) => !e)}
+                        className={readMoreClass}
+                      >
+                        {expandedStreetPulse ? "Read less" : "Read more"}
+                      </button>
+                    </>
+                  )}
+                </div>
+                <Link
+                  href={streetPulseHref}
+                  className="mt-auto inline-flex shrink-0 rounded-xl bg-[color:var(--nsi-green)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110"
+                >
+                  Full spotlight
+                </Link>
               </div>
-              <Link
-                href={streetPulseHref}
-                className="mt-auto inline-flex shrink-0 rounded-xl bg-[color:var(--nsi-green)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110"
-              >
-                {showStreetPulse ? "Full spotlight" : "View spotlights"}
-              </Link>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

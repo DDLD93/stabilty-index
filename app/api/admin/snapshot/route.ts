@@ -16,7 +16,7 @@ const upsertSchema = z.object({
   overallScore: z.number().min(0).max(10),
   overallNarrative: z.string().min(1).max(2000),
   pillarScores: z.unknown(),
-  stateSpotlightContent: z.unknown(),
+  stateSpotlightContent: z.unknown().optional(),
   institutionSpotlightContent: z.unknown().optional(),
   streetPulseSpotlightContent: z.unknown().optional(),
   sourcesReferences: z.unknown().optional(),
@@ -73,6 +73,11 @@ export async function POST(req: Request) {
   }
 
   const data = parsed.data;
+  const emptyStateSpotlight = { state: "", score: 0, keyPointsHtml: "" };
+  const stateSpotlightContent =
+    data.stateSpotlightContent !== undefined
+      ? data.stateSpotlightContent
+      : emptyStateSpotlight;
 
   if (data.id) {
     const existing = await db.snapshot.findUnique({ where: { id: data.id }, select: { isLocked: true } });
@@ -93,7 +98,7 @@ export async function POST(req: Request) {
         overallScore: data.overallScore,
         overallNarrative: data.overallNarrative,
         pillarScores: data.pillarScores as Prisma.InputJsonValue,
-        stateSpotlightContent: data.stateSpotlightContent as Prisma.InputJsonValue,
+        stateSpotlightContent: stateSpotlightContent as Prisma.InputJsonValue,
         ...(data.institutionSpotlightContent !== undefined
           ? { institutionSpotlightContent: data.institutionSpotlightContent as Prisma.InputJsonValue }
           : {}),
@@ -128,7 +133,7 @@ export async function POST(req: Request) {
       overallScore: data.overallScore,
       overallNarrative: data.overallNarrative,
       pillarScores: data.pillarScores as Prisma.InputJsonValue,
-      stateSpotlightContent: data.stateSpotlightContent as Prisma.InputJsonValue,
+      stateSpotlightContent: stateSpotlightContent as Prisma.InputJsonValue,
       ...(data.institutionSpotlightContent !== undefined
         ? { institutionSpotlightContent: data.institutionSpotlightContent as Prisma.InputJsonValue }
         : {}),
