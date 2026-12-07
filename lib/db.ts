@@ -24,7 +24,9 @@ function createClient() {
 export function getDb(): PrismaClient {
   if (globalForPrisma.prisma) return globalForPrisma.prisma;
   const client = createClient();
-  if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
+  // Keep one client per server instance, in production too: the proxy below calls getDb() on every
+  // property access, so an uncached client opened a new connection pool for each query.
+  globalForPrisma.prisma = client;
   return client;
 }
 
