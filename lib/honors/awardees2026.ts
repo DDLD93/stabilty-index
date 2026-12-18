@@ -8,6 +8,12 @@
 
 export const HONOURS_TITLE = "NSI Honours 2026";
 
+/**
+ * Leads the home page with the Honours announcement (portraits beside the page h1), with the index reading
+ * below it. Set to false to restore the index-first home page, with the Honours band lower down.
+ */
+export const SHOW_HONOURS_HERO = true;
+
 /** The group announcement poster: all ten awardees on one 1280×1600 graphic. */
 export const ANNOUNCEMENT_POSTER = {
   src: "/honors/2026/nsi-honours-2026-awardees.jpg",

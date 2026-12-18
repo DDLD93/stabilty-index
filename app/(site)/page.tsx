@@ -8,6 +8,7 @@ import { Figure, PhotoCredit } from "@/components/ui/Figure";
 import { Container, Section } from "@/components/ui/Layout";
 import { EmptyState } from "@/components/ui/PageHeader";
 import { HonoursBand } from "@/components/honors/HonoursBand";
+import { SHOW_HONOURS_HERO } from "@/lib/honors/awardees2026";
 import { defaultMetadata } from "@/lib/metadata";
 import { photos } from "@/lib/photos";
 import {
@@ -46,7 +47,12 @@ export default async function Home() {
 
   const intro = (
     <>
-      <h1 className="text-display">How Nigeria is holding together</h1>
+      {/* While the Honours hero leads the page it holds the h1, so the index heading steps down to h2. */}
+      {SHOW_HONOURS_HERO ? (
+        <h2 className="text-h2">How Nigeria is holding together</h2>
+      ) : (
+        <h1 className="text-display">How Nigeria is holding together</h1>
+      )}
       <p className="mt-5 max-w-xl text-lead text-ink-2">
         A monthly reading built from what Nigerians tell us. People answer five questions about security, the
         economy, investment, governance and social life; editors check the answers against verified sources and
@@ -70,7 +76,9 @@ export default async function Home() {
 
   return (
     <>
-      <Section className="pt-8 pb-14 sm:pt-12 lg:pt-8 lg:pb-16">
+      {SHOW_HONOURS_HERO ? <HonoursBand variant="hero" /> : null}
+
+      <Section className={SHOW_HONOURS_HERO ? "pt-12 pb-14 sm:pt-16 lg:pb-16" : "pt-8 pb-14 sm:pt-12 lg:pt-8 lg:pb-16"}>
         <Container>
           {editions.length > 0 ? (
             <EditionExplorer
@@ -236,7 +244,7 @@ export default async function Home() {
         </Container>
       </Section>
 
-      <HonoursBand />
+      {SHOW_HONOURS_HERO ? null : <HonoursBand />}
 
       <Section>
         <Container>
