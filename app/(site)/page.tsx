@@ -7,6 +7,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { Figure, PhotoCredit } from "@/components/ui/Figure";
 import { Container, Section } from "@/components/ui/Layout";
 import { EmptyState } from "@/components/ui/PageHeader";
+import { HonoursBand } from "@/components/honors/HonoursBand";
 import { defaultMetadata } from "@/lib/metadata";
 import { photos } from "@/lib/photos";
 import {
@@ -235,33 +236,7 @@ export default async function Home() {
         </Container>
       </Section>
 
-      <section className="relative isolate overflow-hidden bg-ink text-white">
-        <Image
-          src={photos.durbar.src}
-          alt=""
-          fill
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-ink/60 lg:bg-[linear-gradient(90deg,rgb(20_33_27/0.85)_0%,rgb(20_33_27/0.6)_50%,rgb(20_33_27/0.2)_100%)]" />
-        <Container className="py-section">
-          <div className="max-w-2xl">
-            <div aria-hidden className="h-1 w-16 bg-gold" />
-            <h2 className="mt-6 text-h2 text-white">NSI Honours 2026</h2>
-            <p className="mt-4 text-lead text-white/85">
-              Meet the ten awardees recognised for work that made a real difference to Nigerians in 2026.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <LinkButton href="/honors#awardees" variant="gold">
-                Meet the awardees
-              </LinkButton>
-            </div>
-          </div>
-        </Container>
-        <Container className="pb-4">
-          <PhotoCredit photo={photos.durbar} inverse />
-        </Container>
-      </section>
+      <HonoursBand />
 
       <Section>
         <Container>
