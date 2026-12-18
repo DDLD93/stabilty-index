@@ -1,7 +1,10 @@
 import { db } from "@/lib/db";
 import { PILLAR_KEYS } from "@/lib/constants";
+import { overallFromPillars, pillarScaleFor } from "@/lib/reportFormat";
 
 export type SubmissionAnalyticsResult = {
+  /** Scale of this cycle's answers and pillar averages: 5 up to September 2026, 10 from October 2026. */
+  pillarMax: 5 | 10;
   overallAvgScore: number | null;
   avgPerPillar: Record<string, number>;
   moodDistribution: Record<string, number>;
@@ -23,6 +26,8 @@ function scoreToBucket(score: number): string {
 export async function getSubmissionAnalytics(
   cycleId: string
 ): Promise<SubmissionAnalyticsResult> {
+  const cycle = await db.cycle.findUnique({ where: { id: cycleId }, select: { monthYear: true } });
+  const pillarMax = pillarScaleFor(cycle?.monthYear);
   const submissions = await db.submission.findMany({
     where: { cycleId, isFlagged: false },
     select: {
@@ -37,9 +42,13 @@ export async function getSubmissionAnalytics(
 
   const submissionCount = submissions.length;
 
-  const scores = submissions
-    .map((s) => s.stabilityScore)
-    .filter((n): n is number => n != null);
+  // Each person's reading out of 10, unrounded: the mean of their five answers on this cycle's scale
+  // (×2 for the old 1–5 cycles, as before). Legacy check-ins fall back to their stored 1–10 score.
+  const personal = (s: (typeof submissions)[number]): number | null =>
+    overallFromPillars((s.pillarResponses ?? {}) as Record<string, unknown>, PILLAR_KEYS, pillarMax) ??
+    s.stabilityScore ??
+    null;
+  const scores = submissions.map(personal).filter((n): n is number => n != null);
   const overallAvgScore =
     scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
 
@@ -106,7 +115,7 @@ export async function getSubmissionAnalytics(
   const moodScoreCount: Record<string, number> = {};
   for (const s of submissions) {
     const m = s.mood?.trim();
-    const score = s.stabilityScore;
+    const score = personal(s);
     if (m && typeof score === "number") {
       moodScoreSum[m] = (moodScoreSum[m] ?? 0) + score;
       moodScoreCount[m] = (moodScoreCount[m] ?? 0) + 1;
@@ -122,7 +131,7 @@ export async function getSubmissionAnalytics(
   const stateScoreCount: Record<string, number> = {};
   for (const s of submissions) {
     const state = s.spotlightState?.trim();
-    const score = s.stabilityScore;
+    const score = personal(s);
     if (state && typeof score === "number") {
       stateScoreSum[state] = (stateScoreSum[state] ?? 0) + score;
       stateScoreCount[state] = (stateScoreCount[state] ?? 0) + 1;
@@ -148,6 +157,7 @@ export async function getSubmissionAnalytics(
   }
 
   return {
+    pillarMax,
     overallAvgScore,
     avgPerPillar,
     moodDistribution,

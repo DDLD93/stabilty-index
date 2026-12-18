@@ -42,5 +42,19 @@ yarn-error.log*
 next-env.d.ts
 
 
-# prisma
-prisma/migrations
+# agent skills: restore with `npx skills experimental_install` (skills-lock.json) and `npx impeccable install`
+.agents/
+.claude/skills/*
+!.claude/skills/impeccable/
+.claude/skills/impeccable/scripts/bin/
+# design tool scratch output
+.taste-skill/inspect/
+.taste-skill/before/
+.taste-skill/after/
+# impeccable working files (local evidence and caches)
+.impeccable/review/
+.impeccable/questions/
+.impeccable/hook.cache.json
+
+# data-migration backups (scripts/migrate-scale-to-10.ts)
+/backups/

@@ -9,7 +9,9 @@ function createClient() {
     throw new Error("DATABASE_URL is required to use Prisma Client.");
   }
 
-  const adapter = new PrismaPg({ connectionString });
+  // DATABASE_POOL_MAX caps pool connections (e.g. 1 for the single-connection local Prisma dev database).
+  const max = Number(process.env.DATABASE_POOL_MAX) || undefined;
+  const adapter = new PrismaPg({ connectionString, ...(max ? { max } : {}) });
   return new PrismaClient({
     adapter,
     log:
@@ -22,7 +24,9 @@ function createClient() {
 export function getDb(): PrismaClient {
   if (globalForPrisma.prisma) return globalForPrisma.prisma;
   const client = createClient();
-  if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
+  // Keep one client per server instance, in production too: the proxy below calls getDb() on every
+  // property access, so an uncached client opened a new connection pool for each query.
+  globalForPrisma.prisma = client;
   return client;
 }
 
