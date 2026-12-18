@@ -21,7 +21,7 @@ const GROUPS = [
     title: "Take part",
     links: [
       { href: "/survey", label: "Monthly survey" },
-      { href: "/honors", label: "NSI Honors 2026" },
+      { href: "/honors", label: "NSI Honours 2026" },
       { href: "/subscribe", label: "Email updates" },
     ],
   },

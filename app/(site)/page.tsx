@@ -247,14 +247,13 @@ export default async function Home() {
         <Container className="py-section">
           <div className="max-w-2xl">
             <div aria-hidden className="h-1 w-16 bg-gold" />
-            <h2 className="mt-6 text-h2 text-white">NSI Honors 2026</h2>
+            <h2 className="mt-6 text-h2 text-white">NSI Honours 2026</h2>
             <p className="mt-4 text-lead text-white/85">
-              Ten awards for the institutions, communities and people who made a real difference to Nigerians in
-              2026. Nominated by the public, decided by a verified public vote.
+              Meet the ten awardees recognised for work that made a real difference to Nigerians in 2026.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <LinkButton href="/honors" variant="gold">
-                See the ten categories
+              <LinkButton href="/honors#awardees" variant="gold">
+                Meet the awardees
               </LinkButton>
             </div>
           </div>

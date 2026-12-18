@@ -19,7 +19,7 @@ export default function SubscribePage() {
       <PageHeader
         crumbs={[{ href: "/", label: "Home" }, { label: "Email updates" }]}
         title="Get the index by email"
-        lede="A short email when each monthly report is published on the 11th, and a reminder when the survey opens. NSI Honors news too, while nominations and voting are open."
+        lede="A short email when each monthly report is published on the 11th, and a reminder when the survey opens. NSI Honours news too, while nominations and voting are open."
       />
       <Container className="py-10 sm:py-14">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-16">

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { isValidReferrerCodeFormat } from "@/lib/referrerCode";
 import { deviceKey, emailHash, getIpHash, newReference } from "@/lib/honors/crypto";
 import { sendNominationReceipt } from "@/lib/honors/emails";
+import { editionDisplayTitle } from "@/lib/honors/constants";
 import { isNominationsOpen } from "@/lib/honors/phase";
 import { nominationSchema } from "@/lib/honors/schemas";
 import { isMailConfigured } from "@/lib/mailer";
@@ -108,7 +109,7 @@ export async function POST(req: Request) {
       reference: nomination.reference,
       nominee: nomineeName,
       category: category.name,
-      editionTitle: edition.title,
+      editionTitle: editionDisplayTitle(edition.title),
     }).catch((error) => console.error("[honors] nomination receipt failed", error));
   }
 

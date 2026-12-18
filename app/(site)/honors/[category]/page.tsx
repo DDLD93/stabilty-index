@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { AwardeeCard } from "@/components/honors/AwardeeCard";
 import { categoryPhoto, GoldRule } from "@/components/honors/shared";
 import { LinkButton } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { Container } from "@/components/ui/Layout";
 import { Breadcrumb } from "@/components/ui/PageHeader";
-import { NOMINEE_TYPE_LABELS, NOMINEE_TYPE_SHORT } from "@/lib/honors/constants";
+import { awardeeForCategory, HONOURS_TITLE } from "@/lib/honors/awardees2026";
+import { editionDisplayTitle, NOMINEE_TYPE_LABELS, NOMINEE_TYPE_SHORT } from "@/lib/honors/constants";
 import { isNominationsOpen, isVotingOpen, showsFinalists } from "@/lib/honors/phase";
 import { getActiveFinalists, getEditionForYear, getPublicEdition, getTallies } from "@/lib/honors/queries";
 import { defaultMetadata } from "@/lib/metadata";
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return { ...defaultMetadata, title: "Category not found", robots: { index: false } };
   return {
     ...defaultMetadata,
-    title: `${found.category.name}: ${found.edition.title}`,
+    title: `${found.category.name}: ${editionDisplayTitle(found.edition.title)}`,
     description: found.category.shortDescription,
     alternates: { canonical: `/honors/${slug}` },
   };
@@ -49,13 +51,16 @@ export default async function HonorsCategoryPage({ params }: Props) {
   const nominationsOpen = isNominationsOpen(edition);
   const votingOpen = isVotingOpen(edition);
   const photo = categoryPhoto(category.slug);
+  // The 2026 awardees are published from code; they take the place of any database winner for the edition.
+  const awardee = edition.year === 2026 ? awardeeForCategory(category.slug) : undefined;
+  const editionTitle = editionDisplayTitle(edition.title);
 
   return (
     <>
       <header className="border-b border-line pt-8 pb-10 sm:pt-10 sm:pb-14">
         <Container>
           <Breadcrumb
-            items={[{ href: "/", label: "Home" }, { href: "/honors", label: "NSI Honors" }, { label: category.name }]}
+            items={[{ href: "/", label: "Home" }, { href: "/honors", label: "NSI Honours" }, { label: category.name }]}
             className="mb-8"
           />
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
@@ -74,8 +79,8 @@ export default async function HonorsCategoryPage({ params }: Props) {
                     Vote in this category
                   </LinkButton>
                 ) : null}
-                <LinkButton href="/honors#categories" variant="secondary">
-                  All categories
+                <LinkButton href="/honors#awardees" variant="secondary">
+                  All awardees
                 </LinkButton>
               </div>
             </div>
@@ -87,10 +92,17 @@ export default async function HonorsCategoryPage({ params }: Props) {
       <Container className="py-10 sm:py-14">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16">
           <div className="flex flex-col gap-12">
-            {winner ? (
+            {awardee ? (
+              <section aria-labelledby="awardee-title" className="border-t-4 border-gold bg-gold-tint px-5 py-6 sm:px-6">
+                <h2 id="awardee-title" className="text-small font-semibold text-gold-ink">
+                  Awardee, {HONOURS_TITLE}
+                </h2>
+                <AwardeeCard awardee={awardee} layout="row" headingLevel="h3" className="mt-4" />
+              </section>
+            ) : winner ? (
               <section aria-labelledby="winner-title" className="border-t-4 border-gold bg-gold-tint px-6 py-6">
                 <h2 id="winner-title" className="text-small font-semibold text-gold-ink">
-                  Winner, {edition.title}
+                  Winner, {editionTitle}
                 </h2>
                 <p className="mt-2 font-serif text-h2 font-semibold">{winner.displayName}</p>
                 <p className="mt-1 text-small text-ink-2">
@@ -147,34 +159,26 @@ export default async function HonorsCategoryPage({ params }: Props) {
                 What this award looks for
               </h2>
               <p className="mt-4 max-w-[65ch] text-body text-ink-2">{category.criteria ?? category.shortDescription}</p>
-              <p className="mt-4 max-w-[65ch] text-body text-ink-2">
-                Nominations should point to evidence: news reports, official figures, project pages or other sources
-                the team can check.
-              </p>
+              {awardee ? null : (
+                <p className="mt-4 max-w-[65ch] text-body text-ink-2">
+                  Nominations should point to evidence: news reports, official figures, project pages or other sources
+                  the team can check.
+                </p>
+              )}
             </section>
           </div>
 
           <aside className="flex flex-col gap-8">
             <div className="border-t border-ink pt-5">
-              <h2 className="font-sans text-body font-semibold">Who can be nominated</h2>
+              <h2 className="font-sans text-body font-semibold">Who is eligible</h2>
               <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-body text-ink-2">
                 {category.allowedNomineeTypes.map((t) => (
                   <li key={t}>{NOMINEE_TYPE_LABELS[t]}</li>
                 ))}
               </ul>
             </div>
-            <div className="border-t border-ink pt-5">
-              <h2 className="font-sans text-body font-semibold">How the winner is chosen</h2>
-              <p className="mt-3 text-body text-ink-2">
-                Finalists are shortlisted from public nominations. The finalist with the most verified public votes
-                wins.{" "}
-                <Link href="/honors#how-it-works" className="text-brand underline underline-offset-[0.22em]">
-                  How it works
-                </Link>
-              </p>
-            </div>
             <Link href="/honors" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand underline underline-offset-[0.22em]">
-              <ArrowLeft aria-hidden className="size-4" /> Back to NSI Honors
+              <ArrowLeft aria-hidden className="size-4" /> Back to NSI Honours
             </Link>
           </aside>
         </div>

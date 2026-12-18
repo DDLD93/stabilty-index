@@ -3,6 +3,7 @@ import { VoteBallot } from "@/components/honors/VoteBallot";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Layout";
 import { Breadcrumb, EmptyState } from "@/components/ui/PageHeader";
+import { editionDisplayTitle } from "@/lib/honors/constants";
 import { isVotingOpen } from "@/lib/honors/phase";
 import { getActiveFinalists, getPublicEdition } from "@/lib/honors/queries";
 import { isMailConfigured } from "@/lib/mailer";
@@ -12,8 +13,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   ...defaultMetadata,
-  title: "Vote: NSI Honors 2026",
-  description: "Vote for one finalist in each NSI Honors 2026 award. Votes are confirmed by email.",
+  title: "Vote: NSI Honours 2026",
+  description: "Vote for one finalist in each NSI Honours 2026 award. Votes are confirmed by email.",
   alternates: { canonical: "/honors/vote" },
 };
 
@@ -36,8 +37,8 @@ export default async function VotePage({ searchParams }: Props) {
 
   return (
     <Container className="pt-8 pb-16 sm:pt-10 sm:pb-24">
-      <Breadcrumb items={[{ href: "/", label: "Home" }, { href: "/honors", label: "NSI Honors" }, { label: "Vote" }]} className="mb-6" />
-      <h1 className="text-h2">Vote for the {edition?.title ?? "NSI Honors"} winners</h1>
+      <Breadcrumb items={[{ href: "/", label: "Home" }, { href: "/honors", label: "NSI Honours" }, { label: "Vote" }]} className="mb-6" />
+      <h1 className="text-h2">Vote for the {edition ? editionDisplayTitle(edition.title) : "NSI Honours"} winners</h1>
       <p className="mt-3 max-w-2xl text-body text-ink-2">
         Choose one finalist in as many awards as you like, then confirm with your email. The finalist with the most
         verified votes in each award wins.
@@ -49,17 +50,17 @@ export default async function VotePage({ searchParams }: Props) {
             title="Voting isn’t open right now"
             action={
               <div className="flex flex-wrap gap-3">
-                <LinkButton href="/honors">About NSI Honors</LinkButton>
+                <LinkButton href="/honors">About NSI Honours</LinkButton>
                 <LinkButton href="/subscribe" variant="secondary">
                   Get an email when voting opens
                 </LinkButton>
               </div>
             }
           >
-            The public vote opens after the finalists are announced. Dates are posted on the NSI Honors page.
+            The public vote opens after the finalists are announced. Dates are posted on the NSI Honours page.
           </EmptyState>
         ) : !mailReady ? (
-          <EmptyState className="max-w-[40rem]" title="Voting is paused for a moment" action={<LinkButton href="/honors">About NSI Honors</LinkButton>}>
+          <EmptyState className="max-w-[40rem]" title="Voting is paused for a moment" action={<LinkButton href="/honors">About NSI Honours</LinkButton>}>
             We can’t send confirmation emails right now, and every vote must be confirmed by email. Please try again
             later.
           </EmptyState>

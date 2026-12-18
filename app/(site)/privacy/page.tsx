@@ -7,13 +7,13 @@ import { defaultMetadata } from "@/lib/metadata";
 export const metadata: Metadata = {
   ...defaultMetadata,
   title: "Privacy",
-  description: "What the Nigeria Stability Index collects through the survey, email updates, NSI Honors and the contact form, and how it is used.",
+  description: "What the Nigeria Stability Index collects through the survey, email updates, NSI Honours and the contact form, and how it is used.",
   alternates: { canonical: "/privacy" },
 };
 
 const SECTIONS = [
   { id: "survey", title: "The monthly survey" },
-  { id: "honors", title: "NSI Honors nominations and votes" },
+  { id: "honors", title: "NSI Honours nominations and votes" },
   { id: "email", title: "Email updates" },
   { id: "contact", title: "The contact form" },
   { id: "website", title: "Using this website" },
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
             </section>
 
             <section id="honors" className="scroll-mt-28">
-              <h2 className="text-h3 text-ink">NSI Honors nominations and votes</h2>
+              <h2 className="text-h3 text-ink">NSI Honours nominations and votes</h2>
               <p className="mt-4">
                 <strong className="text-ink">Nominations.</strong> We store the nomination and your name and email, so
                 the team can ask follow-up questions and confirm receipt. Your contact details are not published and

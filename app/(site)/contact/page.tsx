@@ -10,7 +10,7 @@ import { photos } from "@/lib/photos";
 export const metadata: Metadata = {
   ...defaultMetadata,
   title: "Contact",
-  description: "Questions about the Nigeria Stability Index, its method, its data or NSI Honors? Get in touch.",
+  description: "Questions about the Nigeria Stability Index, its method, its data or NSI Honours? Get in touch.",
   alternates: { canonical: "/contact" },
 };
 
@@ -20,7 +20,7 @@ export default function ContactPage() {
       <PageHeader
         crumbs={[{ href: "/", label: "Home" }, { label: "Contact" }]}
         title="Contact us"
-        lede="Questions about the method, a report, NSI Honors or working with us. We read every message and aim to reply within a few working days."
+        lede="Questions about the method, a report, NSI Honours or working with us. We read every message and aim to reply within a few working days."
       />
 
       <Container className="py-10 sm:py-14">

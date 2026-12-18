@@ -1,4 +1,4 @@
-/** Client-safe NSI Honors labels and limits. */
+/** Client-safe NSI Honours labels and limits. */
 
 export const NOMINEE_TYPES = ["PUBLIC_INSTITUTION", "STATE_OR_LGA", "ORGANISATION", "INDIVIDUAL"] as const;
 export type NomineeType = (typeof NOMINEE_TYPES)[number];
@@ -63,3 +63,11 @@ export const LIMITS = {
 
 /** How long a vote confirmation link stays valid. */
 export const VOTE_LINK_HOURS = 24;
+
+/**
+ * The edition title as shown to the public. The public site spells it "Honours"; edition titles stored
+ * before the change say "Honors", so this keeps the spelling consistent without a data migration.
+ */
+export function editionDisplayTitle(title: string): string {
+  return title.replace(/\bHonors\b/g, "Honours");
+}

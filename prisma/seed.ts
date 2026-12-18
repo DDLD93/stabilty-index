@@ -144,7 +144,7 @@ async function seedHonors2026() {
   const edition = await prisma.honorsEdition.upsert({
     where: { year: 2026 },
     update: {},
-    create: { year: 2026, title: "NSI Honors 2026", status: "DRAFT" },
+    create: { year: 2026, title: "NSI Honours 2026", status: "DRAFT" },
   });
   for (const [i, c] of HONORS_2026_CATEGORIES.entries()) {
     await prisma.honorsCategory.upsert({

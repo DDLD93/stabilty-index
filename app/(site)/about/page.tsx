@@ -68,7 +68,7 @@ export default function AboutPage() {
                 <li>Ask the same five questions every month, so months can be compared.</li>
                 <li>Publish on the 11th, with the edition number and date on every report.</li>
                 <li>Spotlight one state and one institution each month, based on published evidence.</li>
-                <li>Run NSI Honors, where the public nominates and a verified public vote decides the winners.</li>
+                <li>Run NSI Honours, our annual recognition of people and institutions making a real difference to Nigerians.</li>
               </ul>
             </div>
             <div>

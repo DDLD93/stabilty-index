@@ -53,7 +53,7 @@ export default async function ConfirmVotePage({ searchParams }: Props) {
               <div className="flex flex-wrap gap-3">
                 <LinkButton href="/honors/vote">Go to the ballot</LinkButton>
                 <LinkButton href="/honors" variant="secondary">
-                  About NSI Honors
+                  About NSI Honours
                 </LinkButton>
               </div>
             }

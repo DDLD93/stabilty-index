@@ -233,7 +233,7 @@ export function NominationWizard({
             Nominate someone else
           </Button>
           <Link href="/honors" className={buttonVariants({ variant: "secondary" })}>
-            Back to NSI Honors
+            Back to NSI Honours
           </Link>
         </div>
       </div>

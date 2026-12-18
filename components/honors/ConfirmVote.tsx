@@ -64,7 +64,7 @@ export function ConfirmVote({ token }: { token: string }) {
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/honors" className={buttonVariants({ variant: "gold" })}>
-            Back to NSI Honors
+            Back to NSI Honours
           </Link>
         </div>
       </div>

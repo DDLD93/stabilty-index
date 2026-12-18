@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { VOTE_LINK_HOURS } from "@/lib/honors/constants";
+import { editionDisplayTitle, VOTE_LINK_HOURS } from "@/lib/honors/constants";
 import { deviceKey, emailHash, getIpHash, hashToken, newToken } from "@/lib/honors/crypto";
 import { sendVoteConfirmation } from "@/lib/honors/emails";
 import { isVotingOpen } from "@/lib/honors/phase";
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
   try {
     await sendVoteConfirmation(input.email.trim(), {
       token,
-      editionTitle: edition.title,
+      editionTitle: editionDisplayTitle(edition.title),
       choices: valid.map((f) => `${f.category.name}: ${f.displayName}`),
       hours: VOTE_LINK_HOURS,
     });
